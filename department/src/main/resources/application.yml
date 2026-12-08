@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: department
+
+  config:
+    import: "configserver:http://localhost:8989"
+
+server:
+  port: 8585

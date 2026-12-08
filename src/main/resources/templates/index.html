@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Dashboard</title>
+
+
+    <style>
+
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+
+            font-family:
+                    'Segoe UI',
+                    Tahoma,
+                    Geneva,
+                    Verdana,
+                    sans-serif;
+        }
+
+
+        :root {
+
+            --bg: #f1f5f9;
+
+            --card: #ffffff;
+
+            --text: #0f172a;
+
+            --muted: #64748b;
+
+            --border: #e2e8f0;
+
+            --primary: #2563eb;
+
+            --primary-hover: #1d4ed8;
+
+            --success: #16a34a;
+
+            --success-hover: #15803d;
+
+            --danger: #dc2626;
+
+            --danger-hover: #b91c1c;
+
+            --warning: #d97706;
+
+            --input-bg: #ffffff;
+
+            --table-hover: #f8fafc;
+
+            --shadow:
+                    0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+
+        /* =====================================================
+           DARK MODE
+        ===================================================== */
+
+        body.dark {
+
+            --bg: #0f172a;
+
+            --card: #1e293b;
+
+            --text: #f8fafc;
+
+            --muted: #94a3b8;
+
+            --border: #334155;
+
+            --primary: #3b82f6;
+
+            --primary-hover: #2563eb;
+
+            --success: #22c55e;
+
+            --success-hover: #16a34a;
+
+            --danger: #ef4444;
+
+            --danger-hover: #dc2626;
+
+            --warning: #f59e0b;
+
+            --input-bg: #0f172a;
+
+            --table-hover: #334155;
+
+            --shadow:
+                    0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+
+        /* =====================================================
+           BODY
+        ===================================================== */
+
+        body {
+
+            min-height: 100vh;
+
+            background: var(--bg);
+
+            color: var(--text);
+
+            transition:
+                    background 0.3s ease,
+                    color 0.3s ease;
+        }
+
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        header {
+
+            height: 70px;
+
+            width: 100%;
+
+            background: var(--card);
+
+            border-bottom:
+                    1px solid var(--border);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 35px;
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 1000;
+
+            transition: 0.3s ease;
+        }
+.login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 24px;
+
+    color: #ffffff;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);
+
+    transition: all 0.25s ease;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+
+        .nav {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+        }
+
+
+        .user-info {
+
+            font-size: 14px;
+
+            color: var(--muted);
+
+            margin-right: 10px;
+        }
+
+
+        .role-badge {
+
+            padding: 5px 10px;
+
+            border-radius: 20px;
+
+            background: #dbeafe;
+
+            color: #1d4ed8;
+
+            font-size: 12px;
+
+            font-weight: 700;
+        }
+
+
+        body.dark .role-badge {
+
+            background: #1e3a8a;
+
+            color: #bfdbfe;
+        }
+
+
+        /* =====================================================
+           BUTTONS
+        ===================================================== */
+
+        button,
+        a {
+
+            font-family: inherit;
+        }
+
+
+        .btn {
+
+            border: none;
+
+            border-radius: 8px;
+
+            padding: 10px 16px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            transition: 0.25s ease;
+
+            text-decoration: none;
+
+            display: inline-flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 6px;
+        }
+
+
+        .btn:hover {
+
+            transform: translateY(-2px);
+        }
+
+
+        .btn-primary {
+
+            background: var(--primary);
+
+            color: white;
+        }
+
+
+        .btn-primary:hover {
+
+            background: var(--primary-hover);
+        }
+
+
+        .btn-success {
+
+            background: var(--success);
+
+            color: white;
+        }
+
+
+        .btn-success:hover {
+
+            background: var(--success-hover);
+        }
+
+
+        .btn-danger {
+
+            background: var(--danger);
+
+            color: white;
+        }
+
+
+        .btn-danger:hover {
+
+            background: var(--danger-hover);
+        }
+
+
+        .btn-secondary {
+
+            background: #64748b;
+
+            color: white;
+        }
+
+
+        .btn-secondary:hover {
+
+            background: #475569;
+        }
+
+
+        .theme-btn {
+
+            width: 40px;
+
+            height: 40px;
+
+            border-radius: 50%;
+
+            border:
+                    1px solid var(--border);
+
+            background: var(--bg);
+
+            color: var(--text);
+
+            cursor: pointer;
+
+            font-size: 18px;
+
+            transition: 0.3s ease;
+        }
+
+
+        .theme-btn:hover {
+
+            transform:
+                    rotate(15deg)
+                    scale(1.05);
+        }
+
+
+        .logout-btn {
+
+            background: var(--danger);
+
+            color: white;
+
+            border: none;
+
+            padding: 10px 16px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            font-weight: 600;
+        }
+
+
+        .logout-btn:hover {
+
+            background: var(--danger-hover);
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        main {
+
+            width: 92%;
+
+            max-width: 1400px;
+
+            margin: 35px auto;
+        }
+
+
+        .page-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 25px;
+        }
+
+
+        .page-header h1 {
+
+            font-size: 30px;
+
+            margin-bottom: 5px;
+        }
+
+
+        .page-header p {
+
+            color: var(--muted);
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           STAT CARDS
+        ===================================================== */
+
+        .stats {
+
+            display: grid;
+
+            grid-template-columns:
+                    repeat(3, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+
+        .stat-card {
+
+            background: var(--card);
+
+            border:
+                    1px solid var(--border);
+
+            border-radius: 14px;
+
+            padding: 22px;
+
+            box-shadow: var(--shadow);
+        }
+
+
+        .stat-card h3 {
+
+            color: var(--muted);
+
+            font-size: 14px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .stat-card .number {
+
+            font-size: 28px;
+
+            font-weight: 700;
+        }
+
+
+        /* =====================================================
+           ACTION BAR
+        ===================================================== */
+
+        .actions {
+
+            background: var(--card);
+
+            border:
+                    1px solid var(--border);
+
+            border-radius: 14px;
+
+            padding: 18px;
+
+            margin-bottom: 20px;
+
+            box-shadow: var(--shadow);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 15px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .search-area {
+
+            display: flex;
+
+            gap: 10px;
+        }
+
+
+        input,
+        select {
+
+            background: var(--input-bg);
+
+            color: var(--text);
+
+            border:
+                    1px solid var(--border);
+
+            border-radius: 8px;
+
+            padding: 11px 13px;
+
+            outline: none;
+
+            font-size: 14px;
+
+            transition: 0.2s ease;
+        }
+
+
+        input:focus,
+        select:focus {
+
+            border-color:
+                    var(--primary);
+
+            box-shadow:
+                    0 0 0 3px
+                    rgba(37, 99, 235, 0.12);
+        }
+
+
+        #searchId {
+
+            width: 180px;
+        }
+
+
+        /* =====================================================
+           TABLE
+        ===================================================== */
+
+        .table-card {
+
+            background: var(--card);
+
+            border:
+                    1px solid var(--border);
+
+            border-radius: 14px;
+
+            overflow: hidden;
+
+            box-shadow: var(--shadow);
+        }
+
+
+        .table-container {
+
+            overflow-x: auto;
+        }
+
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 1000px;
+        }
+
+
+        th {
+
+            background: var(--primary);
+
+            color: white;
+
+            padding: 15px;
+
+            text-align: left;
+
+            font-size: 13px;
+
+            white-space: nowrap;
+        }
+
+
+        td {
+
+            padding: 14px 15px;
+
+            border-bottom:
+                    1px solid var(--border);
+
+            font-size: 14px;
+
+            color: var(--text);
+
+            white-space: nowrap;
+        }
+
+
+        tbody tr:hover td {
+
+            background:
+                    var(--table-hover);
+        }
+
+
+        .action-buttons {
+
+            display: flex;
+
+            gap: 7px;
+        }
+
+
+        .small-btn {
+
+            border: none;
+
+            padding: 7px 10px;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+
+            color: white;
+
+            font-size: 12px;
+
+            font-weight: 600;
+        }
+
+
+        .edit-btn {
+
+            background: var(--warning);
+        }
+
+
+        .delete-btn {
+
+            background: var(--danger);
+        }
+
+
+        /* =====================================================
+           STATUS
+        ===================================================== */
+
+        .status {
+
+            padding: 30px;
+
+            text-align: center;
+
+            color: var(--muted);
+
+            display: none;
+        }
+
+
+        .error {
+
+            color: var(--danger);
+        }
+
+
+        /* =====================================================
+           MODAL
+        ===================================================== */
+
+        .modal {
+
+            display: none;
+
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                    rgba(0, 0, 0, 0.55);
+
+            justify-content: center;
+
+            align-items: center;
+
+            z-index: 2000;
+
+            padding: 20px;
+        }
+
+
+        .modal-content {
+
+            width: 100%;
+
+            max-width: 550px;
+
+            background: var(--card);
+
+            border-radius: 15px;
+
+            padding: 30px;
+
+            box-shadow:
+                    0 20px 60px
+                    rgba(0, 0, 0, 0.25);
+
+            max-height: 90vh;
+
+            overflow-y: auto;
+        }
+
+
+        .modal-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 25px;
+        }
+
+
+        .modal-header h2 {
+
+            font-size: 22px;
+        }
+
+
+        .close {
+
+            background: none;
+
+            border: none;
+
+            color: var(--muted);
+
+            font-size: 25px;
+
+            cursor: pointer;
+        }
+
+
+        .form-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                    1fr 1fr;
+
+            gap: 15px;
+        }
+
+
+        .form-group {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 6px;
+        }
+
+
+        .form-group.full {
+
+            grid-column:
+                    1 / -1;
+        }
+
+
+        .form-group label {
+
+            font-size: 13px;
+
+            color: var(--muted);
+
+            font-weight: 600;
+        }
+
+
+        .modal-footer {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            gap: 10px;
+
+            margin-top: 25px;
+        }
+
+
+        /* =====================================================
+           TOAST
+        ===================================================== */
+
+        #toast {
+
+            position: fixed;
+
+            bottom: 25px;
+
+            right: 25px;
+
+            background: #0f172a;
+
+            color: white;
+
+            padding: 14px 20px;
+
+            border-radius: 8px;
+
+            box-shadow:
+                    0 10px 30px
+                    rgba(0, 0, 0, 0.2);
+
+            display: none;
+
+            z-index: 5000;
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media(max-width: 900px) {
+
+            .stats {
+
+                grid-template-columns:
+                        1fr;
+            }
+
+
+            header {
+
+                padding: 0 20px;
+            }
+
+
+            .user-info {
+
+                display: none;
+            }
+
+        }
+
+
+        @media(max-width: 650px) {
+
+            .logo {
+
+                font-size: 18px;
+            }
+
+
+            .nav {
+
+                gap: 7px;
+            }
+
+
+            .role-badge {
+
+                display: none;
+            }
+
+
+            .page-header h1 {
+
+                font-size: 24px;
+            }
+
+
+            .form-grid {
+
+                grid-template-columns:
+                        1fr;
+            }
+
+
+            .form-group.full {
+
+                grid-column:
+                        auto;
+            }
+
+
+            #searchId {
+
+                width: 140px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header>
+
+
+    <div class="logo">
+
+        Employee System
+
+    </div>
+
+
+    <nav class="nav">
+
+
+        <span
+                id="userInfo"
+                class="user-info">
+
+            Guest
+
+        </span>
+
+
+        <span
+                id="roleBadge"
+                class="role-badge">
+
+            -
+
+        </span>
+
+
+        <a
+                id="loginBtn"
+                class="btn login-btn"
+                th:href="@{/login}">
+
+            Login
+
+        </a>
+
+
+        <button
+                id="logoutBtn"
+                class="logout-btn"
+                onclick="logout()">
+
+            Logout
+
+        </button>
+
+
+        <button
+                id="themeBtn"
+                class="theme-btn"
+                onclick="toggleTheme()">
+
+            🌙
+
+        </button>
+
+    </nav>
+
+</header>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main>
+
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Employee Dashboard
+            </h1>
+
+            <p>
+                Manage and view employees
+            </p>
+
+        </div>
+
+
+        <button
+                id="addEmployeeBtn"
+                class="btn btn-success"
+                onclick="openAddModal()">
+
+            + Add Employee
+
+        </button>
+
+    </div>
+
+
+    <!-- =================================================
+         STATISTICS
+    ================================================== -->
+
+    <div class="stats">
+
+
+        <div class="stat-card">
+
+            <h3>
+                Total Employees
+            </h3>
+
+            <div
+                    id="totalEmployees"
+                    class="number">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>
+                Current Role
+            </h3>
+
+            <div
+                    id="currentRole"
+                    class="number">
+
+                Guest
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>
+                Authentication
+            </h3>
+
+            <div
+                    id="authStatus"
+                    class="number">
+
+                Not Authenticated
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         ACTIONS
+    ================================================== -->
+
+    <div class="actions">
+
+
+        <div class="search-area">
+
+
+            <input
+                    id="searchId"
+                    type="number"
+                    placeholder="Employee ID">
+
+
+            <button
+                    class="btn btn-primary"
+                    onclick="getEmployeeById()">
+
+                Search
+
+            </button>
+
+
+            <button
+                    class="btn btn-secondary"
+                    onclick="loadEmployees()">
+
+                All Employees
+
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =================================================
+         TABLE
+    ================================================== -->
+
+    <div class="table-card">
+
+
+        <div
+                id="status"
+                class="status">
+
+            Click "All Employees"
+            to load employees.
+
+        </div>
+
+
+        <div class="table-container">
+
+
+            <table id="employeeTable">
+
+
+                <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>First Name</th>
+
+                    <th>Last Name</th>
+
+                    <th>Email</th>
+
+                    <th>Gender</th>
+
+                    <th>Age</th>
+
+                    <th>Department</th>
+
+                    <th>Salary</th>
+
+                    <th id="actionsHeader">
+                        Actions
+                    </th>
+
+                </tr>
+
+                </thead>
+
+
+                <tbody
+                        id="employeeTableBody">
+
+                </tbody>
+
+
+            </table>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     ADD / UPDATE MODAL
+===================================================== -->
+
+<div
+        id="employeeModal"
+        class="modal">
+
+
+    <div class="modal-content">
+
+
+        <div class="modal-header">
+
+
+            <h2 id="modalTitle">
+                Add Employee
+            </h2>
+
+
+            <button
+                    class="close"
+                    onclick="closeModal()">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <form id="employeeForm">
+
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label>
+                        First Name
+                    </label>
+
+                    <input
+                            id="firstName"
+                            type="text"
+                            required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Last Name
+                    </label>
+
+                    <input
+                            id="lastName"
+                            type="text"
+                            required>
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>
+                        Email
+                    </label>
+
+                    <input
+                            id="email"
+                            type="email"
+                            required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Gender
+                    </label>
+
+                    <select id="gender">
+
+                        <option value="Male">
+                            Male
+                        </option>
+
+                        <option value="Female">
+                            Female
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Age
+                    </label>
+
+                    <input
+                            id="age"
+                            type="number"
+                            required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Department
+                    </label>
+
+                    <input
+                            id="department"
+                            type="text"
+                            required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Salary
+                    </label>
+
+                    <input
+                            id="salary"
+                            type="number"
+                            required>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="modal-footer">
+
+
+                <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="closeModal()">
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                        type="submit"
+                        class="btn btn-primary">
+
+                    Save
+
+                </button>
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     TOAST
+===================================================== -->
+
+<div id="toast"></div>
+
+
+<script>
+
+
+    /* =====================================================
+       GLOBAL VARIABLES
+    ===================================================== */
+
+
+    let accessToken = null;
+
+    let currentUserRoles = [];
+
+    let editingEmployeeId = null;
+
+
+    /* =====================================================
+       ELEMENTS
+    ===================================================== */
+
+
+    const loginBtn =
+        document.getElementById("loginBtn");
+
+    const logoutBtn =
+        document.getElementById("logoutBtn");
+
+    const userInfo =
+        document.getElementById("userInfo");
+
+    const roleBadge =
+        document.getElementById("roleBadge");
+
+    const currentRole =
+        document.getElementById("currentRole");
+
+    const authStatus =
+        document.getElementById("authStatus");
+
+    const addEmployeeBtn =
+        document.getElementById("addEmployeeBtn");
+
+    const employeeTable =
+        document.getElementById("employeeTable");
+
+    const tableBody =
+        document.getElementById(
+            "employeeTableBody"
+        );
+
+    const status =
+        document.getElementById("status");
+
+    const totalEmployees =
+        document.getElementById(
+            "totalEmployees"
+        );
+
+    const modal =
+        document.getElementById(
+            "employeeModal"
+        );
+
+    const modalTitle =
+        document.getElementById(
+            "modalTitle"
+        );
+
+
+    /* =====================================================
+       PAGE LOAD
+    ===================================================== */
+
+
+    window.onload = async function () {
+
+        loadTheme();
+
+        await loadToken();
+
+        updateAuthenticationUI();
+
+        if (isAdmin()) {
+
+            addEmployeeBtn.style.display =
+                "inline-flex";
+
+        } else {
+
+            addEmployeeBtn.style.display =
+                "none";
+        }
+
+    };
+
+
+    /* =====================================================
+       LOAD ACCESS TOKEN
+    ===================================================== */
+
+
+    async function loadToken() {
+
+        try {
+
+
+            const response =
+                await fetch("/token");
+
+
+            if (!response.ok) {
+
+                accessToken = null;
+
+                currentUserRoles = [];
+
+                return;
+            }
+
+
+            accessToken =
+                await response.text();
+
+
+            if (!accessToken ||
+                accessToken.trim() === "") {
+
+                accessToken = null;
+
+                currentUserRoles = [];
+
+                return;
+            }
+
+
+            currentUserRoles =
+                getRolesFromToken(
+                    accessToken
+                );
+
+
+            console.log(
+                "Roles:",
+                currentUserRoles
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "Token error:",
+                error
+            );
+
+            accessToken = null;
+
+            currentUserRoles = [];
+        }
+
+    }
+
+
+    /* =====================================================
+       DECODE JWT
+    ===================================================== */
+
+
+    function decodeJwt(token) {
+
+        try {
+
+
+            const payload =
+                token.split(".")[1];
+
+
+            const base64 =
+                payload
+                    .replace(/-/g, "+")
+                    .replace(/_/g, "/");
+
+
+            const jsonPayload =
+                decodeURIComponent(
+                    atob(base64)
+                        .split("")
+                        .map(
+                            char =>
+                                "%" +
+                                (
+                                    "00" +
+                                    char
+                                        .charCodeAt(0)
+                                        .toString(16)
+                                ).slice(-2)
+                        )
+                        .join("")
+                );
+
+
+            return JSON.parse(
+                jsonPayload
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "JWT decode error:",
+                error
+            );
+
+            return null;
+        }
+
+    }
+
+
+    /* =====================================================
+       GET ROLES
+    ===================================================== */
+
+
+    function getRolesFromToken(token) {
+
+
+        const payload =
+            decodeJwt(token);
+
+
+        if (!payload) {
+
+            return [];
+        }
+
+
+        if (
+            payload.realm_access &&
+            Array.isArray(
+                payload.realm_access.roles
+            )
+        ) {
+
+            return payload.realm_access.roles;
+        }
+
+
+        return [];
+    }
+
+
+    /* =====================================================
+       CHECK ADMIN
+    ===================================================== */
+
+
+    function isAdmin() {
+
+        return currentUserRoles.includes(
+            "ADMIN"
+        );
+    }
+
+
+    /* =====================================================
+       UPDATE AUTH UI
+    ===================================================== */
+
+
+    function updateAuthenticationUI() {
+
+
+        if (accessToken) {
+
+
+            loginBtn.style.display =
+                "none";
+
+
+            logoutBtn.style.display =
+                "inline-flex";
+
+
+            authStatus.textContent =
+                "Authenticated";
+
+
+            if (currentUserRoles.length > 0) {
+
+                roleBadge.textContent =
+                    currentUserRoles.join(", ");
+
+                currentRole.textContent =
+                    currentUserRoles.join(", ");
+
+            } else {
+
+                roleBadge.textContent =
+                    "USER";
+
+                currentRole.textContent =
+                    "USER";
+            }
+
+
+            userInfo.textContent =
+                "Authenticated";
+
+
+        } else {
+
+
+            loginBtn.style.display =
+                "inline-flex";
+
+
+            logoutBtn.style.display =
+                "none";
+
+
+            authStatus.textContent =
+                "Not Authenticated";
+
+
+            roleBadge.textContent =
+                "-";
+
+
+            currentRole.textContent =
+                "Guest";
+
+
+            userInfo.textContent =
+                "Guest";
+        }
+
+    }
+
+
+    /* =====================================================
+       GET ALL EMPLOYEES
+       GET /api/employees
+    ===================================================== */
+
+
+    async function loadEmployees() {
+
+
+        if (!requireAuthentication()) {
+
+            return;
+        }
+
+
+        try {
+
+
+            showStatus(
+                "Loading employees..."
+            );
+
+
+            const response =
+                await fetch(
+                    "/api/employees",
+                    {
+
+                        method: "GET",
+
+                        headers: {
+
+                            "Authorization":
+                                "Bearer " +
+                                accessToken,
+
+                            "Content-Type":
+                                "application/json"
+                        }
+
+                    }
+                );
+
+
+            if (response.status === 401) {
+
+                handleUnauthorized();
+
+                return;
+            }
+
+
+            if (response.status === 403) {
+
+                showError(
+                    "403 Forbidden - ADMIN role required."
+                );
+
+                return;
+            }
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "HTTP " +
+                    response.status
+                );
+            }
+
+
+            const employees =
+                await response.json();
+
+
+            displayEmployees(
+                employees
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            showError(
+                "Failed to load employees."
+            );
+        }
+
+    }
+
+
+    /* =====================================================
+       GET EMPLOYEE BY ID
+       GET /api/employees/{id}
+    ===================================================== */
+
+
+    async function getEmployeeById() {
+
+
+        if (!requireAuthentication()) {
+
+            return;
+        }
+
+
+        const id =
+            document.getElementById(
+                "searchId"
+            ).value;
+
+
+        if (!id) {
+
+            showError(
+                "Please enter employee ID."
+            );
+
+            return;
+        }
+
+
+        try {
+
+
+            showStatus(
+                "Searching..."
+            );
+
+
+            const response =
+                await fetch(
+                    `/api/employees/${id}`,
+                    {
+
+                        method: "GET",
+
+                        headers: {
+
+                            "Authorization":
+                                "Bearer " +
+                                accessToken,
+
+                            "Content-Type":
+                                "application/json"
+                        }
+
+                    }
+                );
+
+
+            if (response.status === 401) {
+
+                handleUnauthorized();
+
+                return;
+            }
+
+
+            if (response.status === 403) {
+
+                showError(
+                    "403 Forbidden."
+                );
+
+                return;
+            }
+
+
+            if (response.status === 404) {
+
+                showError(
+                    "Employee not found."
+                );
+
+                return;
+            }
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "HTTP " +
+                    response.status
+                );
+            }
+
+
+            const employee =
+                await response.json();
+
+
+            displayEmployees(
+                [employee]
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            showError(
+                "Failed to find employee."
+            );
+        }
+
+    }
+
+
+    /* =====================================================
+       DISPLAY EMPLOYEES
+    ===================================================== */
+
+
+    function displayEmployees(
+        employees
+    ) {
+
+
+        tableBody.innerHTML = "";
+
+
+        if (
+            !employees ||
+            employees.length === 0
+        ) {
+
+            employeeTable.style.display =
+                "none";
+
+            showStatus(
+                "No employees found."
+            );
+
+            totalEmployees.textContent =
+                "0";
+
+            return;
+        }
+
+
+        totalEmployees.textContent =
+            employees.length;
+
+
+        status.style.display =
+            "none";
+
+
+        employeeTable.style.display =
+            "table";
+
+
+        employees.forEach(
+            employee => {
+
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${employee.id ?? ""}
+                    </td>
+
+                    <td>
+                        ${employee.firstName ?? ""}
+                    </td>
+
+                    <td>
+                        ${employee.lastName ?? ""}
+                    </td>
+
+                    <td>
+                        ${employee.email ?? ""}
+                    </td>
+
+                    <td>
+                        ${employee.gender ?? ""}
+                    </td>
+
+                    <td>
+                        ${employee.age ?? ""}
+                    </td>
+
+                    <td>
+                        ${employee.department ?? ""}
+                    </td>
+
+                    <td>
+                        ${employee.salary ?? ""}
+                    </td>
+
+                    <td>
+
+                        ${
+                            isAdmin()
+                                ? `
+                                    <div class="action-buttons">
+
+                                        <button
+                                            class="small-btn edit-btn"
+                                            onclick="openEditModal(${employee.id})">
+
+                                            Edit
+
+                                        </button>
+
+                                        <button
+                                            class="small-btn delete-btn"
+                                            onclick="deleteEmployee(${employee.id})">
+
+                                            Delete
+
+                                        </button>
+
+                                    </div>
+                                  `
+                                : `
+                                    <span style="color:var(--muted)">
+                                        View only
+                                    </span>
+                                  `
+                        }
+
+                    </td>
+
+                `;
+
+
+                tableBody.appendChild(
+                    row
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       ADD EMPLOYEE
+       POST /api/employees
+    ===================================================== */
+
+
+    function openAddModal() {
+
+
+        if (!isAdmin()) {
+
+            showError(
+                "Only ADMIN can add employees."
+            );
+
+            return;
+        }
+
+
+        editingEmployeeId = null;
+
+
+        modalTitle.textContent =
+            "Add Employee";
+
+
+        clearForm();
+
+
+        modal.style.display =
+            "flex";
+    }
+
+
+    /* =====================================================
+       EDIT EMPLOYEE
+    ===================================================== */
+
+
+    async function openEditModal(id) {
+
+
+        if (!isAdmin()) {
+
+            showError(
+                "Only ADMIN can edit employees."
+            );
+
+            return;
+        }
+
+
+        try {
+
+
+            const response =
+                await fetch(
+                    `/api/employees/${id}`,
+                    {
+
+                        method: "GET",
+
+                        headers: {
+
+                            "Authorization":
+                                "Bearer " +
+                                accessToken
+                        }
+
+                    }
+                );
+
+
+            if (response.status === 401) {
+
+                handleUnauthorized();
+
+                return;
+            }
+
+
+            if (response.status === 403) {
+
+                showError(
+                    "403 Forbidden."
+                );
+
+                return;
+            }
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to get employee"
+                );
+            }
+
+
+            const employee =
+                await response.json();
+
+
+            editingEmployeeId = id;
+
+
+            modalTitle.textContent =
+                "Update Employee";
+
+
+            document.getElementById(
+                "firstName"
+            ).value =
+                employee.firstName ?? "";
+
+
+            document.getElementById(
+                "lastName"
+            ).value =
+                employee.lastName ?? "";
+
+
+            document.getElementById(
+                "email"
+            ).value =
+                employee.email ?? "";
+
+
+            document.getElementById(
+                "gender"
+            ).value =
+                employee.gender ?? "Male";
+
+
+            document.getElementById(
+                "age"
+            ).value =
+                employee.age ?? "";
+
+
+            document.getElementById(
+                "department"
+            ).value =
+                employee.department ?? "";
+
+
+            document.getElementById(
+                "salary"
+            ).value =
+                employee.salary ?? "";
+
+
+            modal.style.display =
+                "flex";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            showError(
+                "Failed to load employee."
+            );
+        }
+
+    }
+
+
+    /* =====================================================
+       FORM SUBMIT
+    ===================================================== */
+
+
+    document
+        .getElementById("employeeForm")
+        .addEventListener(
+            "submit",
+            async function (event) {
+
+
+                event.preventDefault();
+
+
+                if (!isAdmin()) {
+
+                    showError(
+                        "Only ADMIN can perform this action."
+                    );
+
+                    return;
+                }
+
+
+                const employee = {
+
+                    firstName:
+                        document.getElementById(
+                            "firstName"
+                        ).value,
+
+                    lastName:
+                        document.getElementById(
+                            "lastName"
+                        ).value,
+
+                    email:
+                        document.getElementById(
+                            "email"
+                        ).value,
+
+                    gender:
+                        document.getElementById(
+                            "gender"
+                        ).value,
+
+                    age:
+                        Number(
+                            document.getElementById(
+                                "age"
+                            ).value
+                        ),
+
+                    department:
+                        document.getElementById(
+                            "department"
+                        ).value,
+
+                    salary:
+                        Number(
+                            document.getElementById(
+                                "salary"
+                            ).value
+                        )
+                };
+
+
+                try {
+
+
+                    let url =
+                        "/api/employees";
+
+
+                    let method =
+                        "POST";
+
+
+                    if (
+                        editingEmployeeId !==
+                        null
+                    ) {
+
+                        url =
+                            `/api/employees/${editingEmployeeId}`;
+
+                        method =
+                            "PUT";
+                    }
+
+
+                    const response =
+                        await fetch(
+                            url,
+                            {
+
+                                method: method,
+
+                                headers: {
+
+                                    "Authorization":
+                                        "Bearer " +
+                                        accessToken,
+
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify(
+                                        employee
+                                    )
+                            }
+                        );
+
+
+                    if (
+                        response.status ===
+                        401
+                    ) {
+
+                        handleUnauthorized();
+
+                        return;
+                    }
+
+
+                    if (
+                        response.status ===
+                        403
+                    ) {
+
+                        showError(
+                            "403 Forbidden - ADMIN role required."
+                        );
+
+                        return;
+                    }
+
+
+                    if (!response.ok) {
+
+                        const errorText =
+                            await response.text();
+
+                        console.error(
+                            errorText
+                        );
+
+                        throw new Error(
+                            "Request failed"
+                        );
+                    }
+
+
+                    closeModal();
+
+
+                    showToast(
+                        editingEmployeeId === null
+                            ? "Employee added successfully."
+                            : "Employee updated successfully."
+                    );
+
+
+                    await loadEmployees();
+
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showError(
+                        "Failed to save employee."
+                    );
+                }
+
+            }
+        );
+
+
+    /* =====================================================
+       DELETE EMPLOYEE
+       DELETE /api/employees/{id}
+    ===================================================== */
+
+
+    async function deleteEmployee(id) {
+
+
+        if (!isAdmin()) {
+
+            showError(
+                "Only ADMIN can delete employees."
+            );
+
+            return;
+        }
+
+
+        const confirmed =
+            confirm(
+                `Are you sure you want to delete employee #${id}?`
+            );
+
+
+        if (!confirmed) {
+
+            return;
+        }
+
+
+        try {
+
+
+            const response =
+                await fetch(
+                    `/api/employees/${id}`,
+                    {
+
+                        method: "DELETE",
+
+                        headers: {
+
+                            "Authorization":
+                                "Bearer " +
+                                accessToken
+                        }
+
+                    }
+                );
+
+
+            if (response.status === 401) {
+
+                handleUnauthorized();
+
+                return;
+            }
+
+
+            if (response.status === 403) {
+
+                showError(
+                    "403 Forbidden - ADMIN role required."
+                );
+
+                return;
+            }
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Delete failed"
+                );
+            }
+
+
+            showToast(
+                "Employee deleted successfully."
+            );
+
+
+            await loadEmployees();
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            showError(
+                "Failed to delete employee."
+            );
+        }
+
+    }
+
+
+    /* =====================================================
+       CLEAR FORM
+    ===================================================== */
+
+
+    function clearForm() {
+
+
+        document
+            .getElementById("employeeForm")
+            .reset();
+
+    }
+
+
+    /* =====================================================
+       CLOSE MODAL
+    ===================================================== */
+
+
+    function closeModal() {
+
+        modal.style.display =
+            "none";
+
+        editingEmployeeId = null;
+
+    }
+
+
+    /* =====================================================
+       LOGOUT
+    ===================================================== */
+
+
+    function logout() {
+
+        accessToken = null;
+
+        currentUserRoles = [];
+
+
+        /*
+           Your Spring Boot logout endpoint
+        */
+
+        window.location.href =
+            "/keycloak/logout";
+    }
+
+
+    /* =====================================================
+       AUTHENTICATION CHECK
+    ===================================================== */
+
+
+    function requireAuthentication() {
+
+
+        if (!accessToken) {
+
+            showError(
+                "Please login first."
+            );
+
+            return false;
+        }
+
+
+        return true;
+    }
+
+
+    /* =====================================================
+       HANDLE 401
+    ===================================================== */
+
+
+    function handleUnauthorized() {
+
+
+        accessToken = null;
+
+        currentUserRoles = [];
+
+
+        updateAuthenticationUI();
+
+
+        showError(
+            "Session expired. Please login again."
+        );
+
+    }
+
+
+    /* =====================================================
+       STATUS
+    ===================================================== */
+
+
+    function showStatus(message) {
+
+
+        employeeTable.style.display =
+            "none";
+
+
+        status.style.display =
+            "block";
+
+
+        status.classList.remove(
+            "error"
+        );
+
+
+        status.textContent =
+            message;
+    }
+
+
+    /* =====================================================
+       ERROR
+    ===================================================== */
+
+
+    function showError(message) {
+
+
+        employeeTable.style.display =
+            "none";
+
+
+        status.style.display =
+            "block";
+
+
+        status.classList.add(
+            "error"
+        );
+
+
+        status.textContent =
+            message;
+    }
+
+
+    /* =====================================================
+       TOAST
+    ===================================================== */
+
+
+    function showToast(message) {
+
+
+        const toast =
+            document.getElementById(
+                "toast"
+            );
+
+
+        toast.textContent =
+            message;
+
+
+        toast.style.display =
+            "block";
+
+
+        setTimeout(
+            () => {
+
+                toast.style.display =
+                    "none";
+
+            },
+            3000
+        );
+
+    }
+
+
+    /* =====================================================
+       DARK / LIGHT MODE
+    ===================================================== */
+
+
+    function toggleTheme() {
+
+
+        document.body.classList.toggle(
+            "dark"
+        );
+
+
+        const dark =
+            document.body.classList.contains(
+                "dark"
+            );
+
+
+        if (dark) {
+
+            localStorage.setItem(
+                "theme",
+                "dark"
+            );
+
+
+            document.getElementById(
+                "themeBtn"
+            ).textContent =
+                "☀️";
+
+        } else {
+
+            localStorage.setItem(
+                "theme",
+                "light"
+            );
+
+
+            document.getElementById(
+                "themeBtn"
+            ).textContent =
+                "🌙";
+        }
+
+    }
+
+
+    /* =====================================================
+       LOAD THEME
+    ===================================================== */
+
+
+    function loadTheme() {
+
+
+        const theme =
+            localStorage.getItem(
+                "theme"
+            );
+
+
+        if (theme === "dark") {
+
+            document.body.classList.add(
+                "dark"
+            );
+
+
+            document.getElementById(
+                "themeBtn"
+            ).textContent =
+                "☀️";
+
+        } else {
+
+            document.getElementById(
+                "themeBtn"
+            ).textContent =
+                "🌙";
+        }
+
+    }
+
+
+    /* =====================================================
+       CLOSE MODAL WHEN CLICKING OUTSIDE
+    ===================================================== */
+
+
+    window.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target === modal
+            ) {
+
+                closeModal();
+            }
+
+        }
+    );
+
+
+</script>
+
+
+</body>
+
+</html>
+
