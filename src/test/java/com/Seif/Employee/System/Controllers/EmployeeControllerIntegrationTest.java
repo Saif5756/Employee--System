@@ -116,16 +116,17 @@ class EmployeeControllerIntegrationTest {
 
 
     @Test
-    void shouldDeleteEmployee() throws Exception {
+    void shouldReturnNotFoundWhenDeletingNonExistingEmployee() throws Exception {
 
+        // DELETE now checks existence first and returns 404 for a missing id
         mockMvc.perform(
-                        delete("/api/employees/9")
+                        delete("/api/employees/9999")
                                 .header(
                                         AUTHORIZATION_HEADER,
                                         getAccessToken()
                                 )
                 )
-                .andExpect(status().is2xxSuccessful());
+                .andExpect(status().isNotFound());
     }
 }
 

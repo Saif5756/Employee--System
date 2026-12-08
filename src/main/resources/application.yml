@@ -2,5 +2,58 @@ spring:
   application:
     name: employee-system
 
+  # Config Server is now OPTIONAL: if it is running on :8989 its values
+  # still apply; if it is not running, the app starts with the local
+  # values below instead of failing with ConfigClientFailFastException.
   config:
-    import: "configserver:http://localhost:8989"
+    import: "optional:configserver:http://localhost:8989"
+
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=CHANGE_ME;encrypt=true;trustServerCertificate=true}
+    username: ${DB_USERNAME:CHANGE_ME}
+    password: ${DB_PASSWORD:CHANGE_ME}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Must match the Keycloak realm below.
+          issuer-uri: ${keycloak.server-url}/realms/${keycloak.realm}
+
+server:
+  port: 8080
+
+# Fill in the CHANGE_ME values (or set the DB_URL / DB_USERNAME /
+# DB_PASSWORD environment variables). Do NOT commit real secrets.
+keycloak:
+  server-url: http://localhost:9090
+  realm: ${KEYCLOAK_REALM:CHANGE_ME}
+  client-id: ${KEYCLOAK_CLIENT_ID:CHANGE_ME}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:CHANGE_ME}
+  redirect-uri: http://localhost:8080/callback
+
+# Second Keycloak client, used by the Feign client-credentials flow.
+# Defaults to the same realm/client as above; if it is a different
+# service client, give it its own client-id / client-secret.
+keycloak2:
+  server-url: ${keycloak.server-url}
+  realm: ${keycloak.realm}
+  client-id: ${keycloak.client-id}
+  client-secret: ${keycloak.client-secret}
+  token-uri: ${keycloak.server-url}/realms/${keycloak.realm}/protocol/openid-connect/token
+
+# Scheduler timing (was previously only in the Config Server).
+# These are sensible defaults; adjust to the original values if known.
+employee:
+  job:
+    fixed-rate: 60000
+    initial-delay: 10000

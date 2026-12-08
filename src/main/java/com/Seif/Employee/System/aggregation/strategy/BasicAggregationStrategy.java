@@ -2,7 +2,6 @@ package com.Seif.Employee.System.aggregation.strategy;
 
 import DTO.AggregationResponse;
 import DTO.DepartmentResponse;
-import com.Seif.Employee.System.AsyncImpl.AsyncAggregationService;
 import com.Seif.Employee.System.Clients.DepartmentClient;
 import com.Seif.Employee.System.Model.Employee;
 import lombok.AllArgsConstructor;
@@ -12,7 +11,6 @@ import org.springframework.stereotype.Component;
 @Component
 
 public class BasicAggregationStrategy implements AggregationStrategy {
-    private final AsyncAggregationService aggregationService;
     private final DepartmentClient departmentClient;
 
     @Override

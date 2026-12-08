@@ -2,8 +2,32 @@ spring:
   application:
     name: department
 
+  # Config Server is now OPTIONAL: if it is running on :8989 its values
+  # still apply; if it is not running, the app starts with the local
+  # values below instead of failing with ConfigClientFailFastException.
   config:
-    import: "configserver:http://localhost:8989"
+    import: "optional:configserver:http://localhost:8989"
+
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=CHANGE_ME;encrypt=true;trustServerCertificate=true}
+    username: ${DB_USERNAME:CHANGE_ME}
+    password: ${DB_PASSWORD:CHANGE_ME}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Must match the Keycloak realm used by the employee service.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/CHANGE_ME}
 
 server:
   port: 8585

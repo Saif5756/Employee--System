@@ -7,9 +7,9 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 
 @RestController
@@ -22,8 +22,8 @@ public class EmployeeController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @GetMapping("/employees")
-    public List<Employee> getAllEmployee(@RequestParam(defaultValue = "id") String sortBy, @RequestParam(defaultValue = "asc") String direction, @RequestParam(name = "departmentid", required = false) Long departmentid, @RequestParam(name = "gender", required = false) String gender) {
-        return employeeService.getAllEmployees(sortBy, direction, departmentid, gender);
+    public Page<Employee> getAllEmployee(@RequestParam(defaultValue = "id") String sortBy, @RequestParam(defaultValue = "asc") String direction, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size, @RequestParam(name = "departmentid", required = false) Long departmentid, @RequestParam(name = "gender", required = false) String gender) {
+        return employeeService.getAllEmployees(sortBy, direction, page, size, departmentid, gender);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
@@ -40,7 +40,7 @@ public class EmployeeController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/employees/{id}")
-    public Employee updateEmployee(@PathVariable int id, @RequestBody Employee employee) {
+    public Employee updateEmployee(@PathVariable int id, @Valid @RequestBody Employee employee) {
         return employeeService.updateEmployee(id, employee);
     }
 

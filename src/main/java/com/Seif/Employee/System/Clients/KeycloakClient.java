@@ -1,7 +1,7 @@
 package com.Seif.Employee.System.Clients;
 
 import DTO.TokenResponse;
-import com.Seif.Employee.System.Config.KeyclokafeignConfig;
+import com.Seif.Employee.System.Config.KeycloakFeignConfig;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @FeignClient(
         name = "keycloakClient",
         url = "http://localhost:9090",
-        configuration = KeyclokafeignConfig.class
+        configuration = KeycloakFeignConfig.class
 )
 public interface KeycloakClient {
 

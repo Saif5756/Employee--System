@@ -34,14 +34,16 @@ public class SecurityConfig {
                                 "/",
                                 "/login",
                                 "/callback",
+                                // "/token" stays public on purpose: the dashboard ("/")
+                                // fetches it with only the session cookie, no Bearer
+                                // token yet, to bootstrap its API calls. It now
+                                // returns 401 when the session holds no token.
                                 "/token",
                                 "/keycloak/logout",
-                                "/api/token",
                                 "/actuator/refresh",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
-                                "/v3/api-docs/**",
-                                "/api/transactions/**"
+                                "/v3/api-docs/**"
 
 
 

@@ -1,7 +1,7 @@
 package com.Seif.Employee.System.Services;
 
 import com.Seif.Employee.System.Model.Employee;
-import com.Seif.Employee.System.Repository.empRepostitory;
+import com.Seif.Employee.System.Repository.EmployeeRepository;
 import com.Seif.Employee.System.exceptions.EmployeeAlreadyExistsException;
 import com.Seif.Employee.System.exceptions.EmployeeNotFoundException;
 import com.Seif.Employee.System.exceptions.InvalidSortException;
@@ -10,7 +10,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +32,7 @@ class EmployeeServiceTest {
     EmployeeServices services;
 
     @Mock
-    empRepostitory employees;
+    EmployeeRepository employees;
 
     @Test
     void shouldReturnAllEmployeesWhenNoFiltersProvided() {
@@ -39,19 +41,19 @@ class EmployeeServiceTest {
         employee.setId(1);
         employee.setFirstName("Seif");
 
-        List<Employee> expectedEmployees = List.of(employee);
+        Page<Employee> expectedEmployees = new PageImpl<>(List.of(employee));
 
-        given(employees.findAll(any(Sort.class)))
+        given(employees.findAll(any(Pageable.class)))
                 .willReturn(expectedEmployees);
 
-        List<Employee> result =
-                services.getAllEmployees("id", "asc", null, null);
+        Page<Employee> result =
+                services.getAllEmployees("id", "asc", 0, 20, null, null);
 
         assertEquals(expectedEmployees, result);
 
         then(employees)
                 .should()
-                .findAll(any(Sort.class));
+                .findAll(any(Pageable.class));
     }
 
     @Test
@@ -63,15 +65,15 @@ class EmployeeServiceTest {
         employee.setId(1);
         employee.setDepartmentId(departmentId);
 
-        List<Employee> expectedEmployees = List.of(employee);
+        Page<Employee> expectedEmployees = new PageImpl<>(List.of(employee));
 
         given(employees.findByDepartmentId(
                 eq(departmentId),
-                any(Sort.class)
+                any(Pageable.class)
         )).willReturn(expectedEmployees);
 
-        List<Employee> result =
-                services.getAllEmployees("id", "asc", departmentId, null);
+        Page<Employee> result =
+                services.getAllEmployees("id", "asc", 0, 20, departmentId, null);
 
         assertEquals(expectedEmployees, result);
 
@@ -79,7 +81,7 @@ class EmployeeServiceTest {
                 .should()
                 .findByDepartmentId(
                         eq(departmentId),
-                        any(Sort.class)
+                        any(Pageable.class)
                 );
     }
 
@@ -94,18 +96,20 @@ class EmployeeServiceTest {
         employee.setDepartmentId(departmentId);
         employee.setGender(gender);
 
-        List<Employee> expectedEmployees = List.of(employee);
+        Page<Employee> expectedEmployees = new PageImpl<>(List.of(employee));
 
         given(employees.findByDepartmentIdAndGender(
                 eq(departmentId),
                 eq(gender),
-                any(Sort.class)
+                any(Pageable.class)
         )).willReturn(expectedEmployees);
 
-        List<Employee> result =
+        Page<Employee> result =
                 services.getAllEmployees(
                         "id",
                         "asc",
+                        0,
+                        20,
                         departmentId,
                         gender
                 );
@@ -117,7 +121,7 @@ class EmployeeServiceTest {
                 .findByDepartmentIdAndGender(
                         eq(departmentId),
                         eq(gender),
-                        any(Sort.class)
+                        any(Pageable.class)
                 );
     }
 
@@ -130,17 +134,19 @@ class EmployeeServiceTest {
         employee.setId(1);
         employee.setGender(gender);
 
-        List<Employee> expectedEmployees = List.of(employee);
+        Page<Employee> expectedEmployees = new PageImpl<>(List.of(employee));
 
         given(employees.findByGender(
                 eq(gender),
-                any(Sort.class)
+                any(Pageable.class)
         )).willReturn(expectedEmployees);
 
-        List<Employee> result =
+        Page<Employee> result =
                 services.getAllEmployees(
                         "id",
                         "asc",
+                        0,
+                        20,
                         null,
                         gender
                 );
@@ -151,7 +157,7 @@ class EmployeeServiceTest {
                 .should()
                 .findByGender(
                         eq(gender),
-                        any(Sort.class)
+                        any(Pageable.class)
                 );
     }
 
@@ -163,6 +169,8 @@ class EmployeeServiceTest {
                 () -> services.getAllEmployees(
                         "invalidField",
                         "asc",
+                        0,
+                        20,
                         null,
                         null
                 )
@@ -293,6 +301,8 @@ class EmployeeServiceTest {
 
         int id = 1;
 
+        given(employees.existsById(id)).willReturn(true);
+
         services.deleteEmployee(id);
 
         then(employees)
@@ -340,5 +350,50 @@ class EmployeeServiceTest {
 
                 .should()
                 .findById(id);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingToAnExistingEmail() {
+
+        int id = 1;
+
+        Employee existingEmployee = new Employee();
+        existingEmployee.setId(id);
+        existingEmployee.setEmail("old@example.com");
+
+        Employee updatedEmployee = new Employee();
+        updatedEmployee.setEmail("taken@example.com");
+
+        given(employees.findById(id))
+                .willReturn(Optional.of(existingEmployee));
+
+        given(employees.existsByEmail("taken@example.com"))
+                .willReturn(true);
+
+        assertThrows(
+                EmployeeAlreadyExistsException.class,
+                () -> services.updateEmployee(id, updatedEmployee)
+        );
+
+        then(employees)
+                .should(never())
+                .save(any(Employee.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenDeletingNonExistingEmployee() {
+
+        int id = 1;
+
+        given(employees.existsById(id)).willReturn(false);
+
+        assertThrows(
+                EmployeeNotFoundException.class,
+                () -> services.deleteEmployee(id)
+        );
+
+        then(employees)
+                .should(never())
+                .deleteById(id);
     }
 }

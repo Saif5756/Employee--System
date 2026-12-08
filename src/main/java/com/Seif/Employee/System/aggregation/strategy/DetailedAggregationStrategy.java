@@ -2,21 +2,18 @@ package com.Seif.Employee.System.aggregation.strategy;
 
 import DTO.AggregationResponse;
 import DTO.DepartmentResponse;
-import com.Seif.Employee.System.AsyncImpl.AsyncAggregationService;
 import com.Seif.Employee.System.Clients.DepartmentClient;
 import com.Seif.Employee.System.Model.Employee;
-import com.Seif.Employee.System.Repository.empRepostitory;
+import com.Seif.Employee.System.Repository.EmployeeRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.concurrent.CompletableFuture;
 
 @AllArgsConstructor
 @Component
 public class DetailedAggregationStrategy implements AggregationStrategy {
-    private final AsyncAggregationService aggregationService;
     private final DepartmentClient departmentClient;
-    private final empRepostitory empRepository;
+    private final EmployeeRepository empRepository;
 
     @Override
     public AggregationResponse createAggregation(Employee employee) {

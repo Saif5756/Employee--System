@@ -57,6 +57,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(400).body(errorResponse);
     }
 
+    @ExceptionHandler(InvalidAggregationTypeException.class)
+    public ResponseEntity<?> handleInvalidAggregationTypeException(InvalidAggregationTypeException e, Locale locale) {
+
+        ErrorResponse errorResponse = new ErrorResponse();
+        String message = messageSource.getMessage("aggregation.invalid.type", null, locale);
+
+        errorResponse.setMessage(message);
+        errorResponse.setStatus(400);
+        errorResponse.setLocalDateTime(LocalDateTime.now());
+
+        return ResponseEntity.status(400).body(errorResponse);
+    }
+
     @ExceptionHandler(InvalidSortException.class)
     public ResponseEntity<?> handleInvalidSortException(InvalidSortException e) {
 

@@ -1799,12 +1799,16 @@
             }
 
 
-            const employees =
+            const data =
                 await response.json();
 
+            // GET /api/employees now returns a Spring Page object
+            const employees =
+                Array.isArray(data) ? data : (data.content ?? []);
 
             displayEmployees(
-                employees
+                employees,
+                data.totalElements ?? employees.length
             );
 
 
@@ -1944,7 +1948,8 @@
 
 
     function displayEmployees(
-        employees
+        employees,
+        total
     ) {
 
 
@@ -1971,7 +1976,7 @@
 
 
         totalEmployees.textContent =
-            employees.length;
+            total ?? employees.length;
 
 
         status.style.display =
